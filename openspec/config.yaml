@@ -1,0 +1,16 @@
+schema: spec-driven
+
+# Project context: only constraints that cannot be read from the code.
+context: |
+  Design decisions are recorded as ADRs in docs/adr/. A change that alters a
+  decision needs a new ADR that supersedes the old one.
+  Scheduling must stay behind the Scheduler interface (ADR 0003).
+  Schema changes only through new Flyway migrations; applied ones are never edited.
+  The learner-facing UI text is Dutch. Code, specs and docs are English.
+
+# Per-artifact rules
+rules:
+  proposal:
+    - Always state what is out of scope
+  tasks:
+    - Break tasks into chunks small enough to finish in one sitting

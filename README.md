@@ -15,7 +15,7 @@ flowchart LR
     end
 ```
 
-Decisions are recorded as ADRs in [`docs/adr`](docs/adr). Features are specified first, using [OpenSpec](openspec/project.md).
+Decisions are recorded as ADRs in [`docs/adr`](docs/adr). Features are specified first, using [OpenSpec](openspec/config.yaml).
 
 ## Run it
 
