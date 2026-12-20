@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: werkwoordentrainer
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/werkwoordentrainer}
+    username: ${DB_USER:werkwoordentrainer}
+    password: ${DB_PASSWORD:werkwoordentrainer}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Werkwoordentrainer</title>
+</head>
+<body>
+  <h1>Werkwoordentrainer</h1>
+  <p>Scaffold placeholder. The real UI is ported from the prototype in milestone 1.</p>
+  <p id="count">Loading verbs…</p>
+  <script>
+    fetch('/api/verbs').then(r => r.json())
+      .then(v => document.getElementById('count').textContent = v.length + ' verbs loaded from the API');
+  </script>
+</body>
+</html>
