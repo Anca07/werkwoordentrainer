@@ -1,4 +1,4 @@
-package io.github.anca07.werkwoordentrainer.verb;
+package nl.werkwoordentrainer.verb;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

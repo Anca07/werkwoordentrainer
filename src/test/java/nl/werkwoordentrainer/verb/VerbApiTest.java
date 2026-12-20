@@ -1,4 +1,4 @@
-package io.github.anca07.werkwoordentrainer.verb;
+package nl.werkwoordentrainer.verb;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

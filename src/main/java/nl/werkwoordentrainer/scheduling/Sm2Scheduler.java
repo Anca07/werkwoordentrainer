@@ -1,4 +1,4 @@
-package io.github.anca07.werkwoordentrainer.scheduling;
+package nl.werkwoordentrainer.scheduling;
 
 import org.springframework.stereotype.Component;
 

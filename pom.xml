@@ -10,7 +10,7 @@
     <relativePath/>
   </parent>
 
-  <groupId>io.github.anca07</groupId>
+  <groupId>nl.werkwoordentrainer</groupId>
   <artifactId>werkwoordentrainer</artifactId>
   <version>0.1.0-SNAPSHOT</version>
   <name>werkwoordentrainer</name>

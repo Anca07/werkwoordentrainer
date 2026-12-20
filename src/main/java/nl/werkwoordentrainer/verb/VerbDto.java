@@ -1,4 +1,4 @@
-package io.github.anca07.werkwoordentrainer.verb;
+package nl.werkwoordentrainer.verb;
 
 public record VerbDto(
         String infinitive,

@@ -1,4 +1,4 @@
-package io.github.anca07.werkwoordentrainer.scheduling;
+package nl.werkwoordentrainer.scheduling;
 
 /**
  * Scheduling state of one card (one verb for one learner).

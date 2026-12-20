@@ -1,4 +1,4 @@
-package io.github.anca07.werkwoordentrainer.scheduling;
+package nl.werkwoordentrainer.scheduling;
 
 /** Decides when a card is due again. Kept behind an interface so SM-2 can later be swapped for FSRS (ADR 0003). */
 public interface Scheduler {

@@ -1,4 +1,4 @@
-package io.github.anca07.werkwoordentrainer;
+package nl.werkwoordentrainer;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

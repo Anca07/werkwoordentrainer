@@ -1,4 +1,4 @@
-package io.github.anca07.werkwoordentrainer.scheduling;
+package nl.werkwoordentrainer.scheduling;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
