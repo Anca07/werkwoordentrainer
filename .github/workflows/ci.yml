@@ -15,5 +15,10 @@ jobs:
           distribution: temurin
           java-version: 17
           cache: maven
-      - name: Build and test
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build and test (Java)
         run: mvn -B verify
+      - name: Test (JavaScript)
+        run: node --test "src/test/js/*.test.js"

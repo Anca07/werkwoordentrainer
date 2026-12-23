@@ -2,16 +2,189 @@
 <html lang="nl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Werkwoordentrainer</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <h1>Werkwoordentrainer</h1>
-  <p>Scaffold placeholder. The real UI is ported from the prototype in milestone 1.</p>
-  <p id="count">Loading verbs…</p>
-  <script>
-    fetch('/api/verbs').then(r => r.json())
-      .then(v => document.getElementById('count').textContent = v.length + ' verbs loaded from the API');
-  </script>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Werkwoordentrainer</h1>
+      <p class="sub">Onregelmatige werkwoorden, in willekeurige volgorde</p>
+    </div>
+    <div class="stats" id="stats">
+      <div class="stat good"><b id="sGood">0</b><span>goed</span></div>
+      <div class="stat bad"><b id="sBad">0</b><span>fout</span></div>
+      <div class="stat"><b id="sStreak">0</b><span>reeks</span></div>
+    </div>
+  </header>
+
+  <section class="card" id="loadError" hidden>
+    <h2 id="loadErrorTitle">De werkwoorden konden niet worden geladen</h2>
+    <p class="hint" id="loadErrorText">Controleer je verbinding en probeer het opnieuw.</p>
+    <div class="actions"><button class="btn" id="retryLoad" type="button">Opnieuw proberen</button></div>
+  </section>
+
+  <div id="app" hidden>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabQuiz" aria-selected="true">Overhoren</button>
+      <button type="button" role="tab" id="tabFlash" aria-selected="false">Flashcards</button>
+    </div>
+
+    <div id="modeQuiz" class="mode">
+      <details id="settingsBox">
+        <summary>Instellingen</summary>
+        <div class="settings">
+          <fieldset>
+            <legend>Wat wil je oefenen?</legend>
+            <label><input type="checkbox" id="optEv" checked> imperfectum enkelvoud</label>
+            <label><input type="checkbox" id="optMv" checked> imperfectum meervoud</label>
+            <label><input type="checkbox" id="optPp" checked> voltooid deelwoord</label>
+            <label><input type="checkbox" id="optAux"> hebben / zijn</label>
+          </fieldset>
+          <fieldset>
+            <legend>Welke werkwoorden?</legend>
+            <label><input type="radio" name="range" value="all" checked> alle</label>
+            <label><input type="radio" name="range" value="a-g"> a – g</label>
+            <label><input type="radio" name="range" value="h-o"> h – o</label>
+            <label><input type="radio" name="range" value="r-s"> r – s</label>
+            <label><input type="radio" name="range" value="t-z"> t – z</label>
+          </fieldset>
+          <div class="row">
+            <button class="btn" id="applyBtn" type="button">Start nieuwe ronde</button>
+            <span class="hint" id="rangeCount"></span>
+          </div>
+        </div>
+      </details>
+
+      <div class="progress"><i id="bar"></i></div>
+      <div class="progress-label"><span id="pLabel">0 / 0</span><span id="pRound">Ronde</span></div>
+
+      <p class="audio-msg" id="quizEmpty" hidden>Er zijn geen vragen voor deze keuze. Kies andere onderdelen of een ander deel van de lijst.</p>
+
+      <section class="card" id="drill">
+        <div>
+          <div class="inf-label">Infinitief</div>
+          <div class="inf" id="inf">…</div>
+          <div class="note" id="note"></div>
+        </div>
+        <div class="fields">
+          <div class="field" id="fEv"><label for="inEv">Imperfectum enkelvoud</label><input id="inEv" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ik …"><div class="fix"></div></div>
+          <div class="field" id="fMv"><label for="inMv">Imperfectum meervoud</label><input id="inMv" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="wij …"><div class="fix"></div></div>
+          <div class="field" id="fPp"><label for="inPp">Voltooid deelwoord</label><input id="inPp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ge…"><div class="fix"></div></div>
+        </div>
+        <div class="aux-wrap" id="auxWrap">
+          <span>Hulpwerkwoord in het perfectum</span>
+          <div class="aux" id="aux">
+            <button type="button" data-v="h" id="auxH">hebben</button>
+            <button type="button" data-v="b" id="auxB">zijn</button>
+            <button type="button" data-v="hb" id="auxHB">allebei</button>
+          </div>
+        </div>
+        <div class="answer" id="answer" hidden></div>
+        <div class="actions">
+          <button class="btn" id="mainBtn" type="button">Controleer</button>
+          <button class="btn ghost" id="skipBtn" type="button">Weet ik niet</button>
+          <span class="hint"><kbd>Enter</kbd> = controleer / volgende</span>
+        </div>
+      </section>
+
+      <section class="card summary" id="summary" hidden>
+        <h2>Ronde klaar</h2>
+        <div><span class="big" id="sumScore">0</span> <span class="hint" id="sumOf"></span></div>
+        <div id="sumMistakesWrap">
+          <div class="inf-label" style="margin-bottom:8px">Deze gingen fout</div>
+          <ul class="mistakes" id="sumMistakes"></ul>
+        </div>
+        <div class="actions">
+          <button class="btn" id="retryBtn" type="button">Oefen de fouten opnieuw</button>
+          <button class="btn ghost" id="newBtn" type="button">Nieuwe ronde</button>
+        </div>
+      </section>
+
+      <footer>
+        <span id="totals"></span>
+        <button type="button" id="resetBtn">Totaalscore wissen</button>
+      </footer>
+    </div>
+
+    <div id="modeFlash" class="mode" hidden>
+      <div class="fc-top">
+        <div class="chips" id="fcRange">
+          <button type="button" data-r="all" aria-pressed="true">alle</button>
+          <button type="button" data-r="a-g" aria-pressed="false">a – g</button>
+          <button type="button" data-r="h-o" aria-pressed="false">h – o</button>
+          <button type="button" data-r="r-s" aria-pressed="false">r – s</button>
+          <button type="button" data-r="t-z" aria-pressed="false">t – z</button>
+        </div>
+        <div class="chips">
+          <button type="button" class="chip-btn" id="fcOnlyAgain" hidden>Alleen ‘nog oefenen’</button>
+          <button type="button" class="chip-btn" id="fcShuffle">Opnieuw schudden</button>
+        </div>
+      </div>
+      <div class="fc-opts">
+        <label><input type="checkbox" id="fcAuto" checked> Automatisch voorlezen</label>
+        <label><input type="checkbox" id="fcSlow"> Langzaam</label>
+        <label><input type="checkbox" id="fcSkip"> Sla ‘ken ik’ over</label>
+      </div>
+      <p class="audio-msg" id="audioMsg" hidden></p>
+
+      <div id="fcCardArea">
+        <div>
+          <div class="progress"><i id="fcBar"></i></div>
+          <div class="progress-label" style="margin-top:8px"><span id="fcCount">0 / 0</span><span id="fcKnown"></span></div>
+        </div>
+        <div class="flip" id="flip">
+          <div class="flip-inner" id="flipInner" tabindex="0" role="button" aria-label="Kaart omdraaien">
+            <div class="face front" id="faceFront">
+              <div class="face-top">
+                <span class="inf-label">Infinitief</span>
+                <button type="button" class="speak" id="spkFront"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>Luister</button>
+              </div>
+              <div class="grow">
+                <div class="inf" id="fcInf">…</div>
+                <div class="note" id="fcNote"></div>
+                <div><span class="known-tag" id="fcTag" hidden>ken ik</span></div>
+              </div>
+              <span class="hint">Tik op de kaart om hem om te draaien</span>
+            </div>
+            <div class="face back" id="faceBack" aria-hidden="true">
+              <div class="face-top">
+                <span class="inf-label" id="fcBackInf"></span>
+                <button type="button" class="speak" id="spkBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>Luister</button>
+              </div>
+              <div class="grow">
+                <dl class="forms">
+                  <dt id="fcEvLabel">Imperfectum ev.</dt><dd id="fcEv"></dd>
+                  <dt id="fcMvLabel">Imperfectum mv.</dt><dd id="fcMv"></dd>
+                  <dt id="fcPpLabel">Voltooid deelwoord</dt><dd><span class="aux-tag" id="fcAux"></span><span id="fcPp"></span></dd>
+                </dl>
+                <div class="note" id="fcBackNote"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="actions fc-actions">
+          <button class="btn ghost" id="fcPrev" type="button">Vorige</button>
+          <button class="btn again" id="fcAgain" type="button">Nog oefenen</button>
+          <button class="btn know" id="fcKnow" type="button">Ken ik</button>
+        </div>
+        <span class="hint"><kbd>spatie</kbd> omdraaien · <kbd>←</kbd> <kbd>→</kbd> bladeren · <kbd>1</kbd> nog oefenen · <kbd>2</kbd> ken ik</span>
+      </div>
+
+      <section class="card summary" id="fcDone" hidden>
+        <h2>Stapel klaar</h2>
+        <p id="fcDoneText" style="margin:0"></p>
+        <div class="actions">
+          <button class="btn" id="fcRetryAgain" type="button">Oefen alleen ‘nog oefenen’</button>
+          <button class="btn ghost" id="fcRestart" type="button">Hele stapel opnieuw</button>
+          <button class="btn ghost" id="fcResetKnown" type="button">Wis ‘ken ik’</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>

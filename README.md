@@ -2,7 +2,7 @@
 
 A spaced-repetition trainer for Dutch irregular verbs (*onregelmatige werkwoorden*): quiz mode, flashcards, and a review schedule that adapts to how well you know each verb.
 
-> Status: scaffold. The verb API and the SM-2 scheduler exist; learners, reviews and the full UI come next (see the roadmap).
+> Status: the quiz and flashcard UI work against the verb API. The SM-2 scheduler exists but is not wired in yet; learners and reviews come next (see the roadmap).
 
 ## Architecture
 
@@ -29,19 +29,22 @@ Or run the app against your own PostgreSQL:
 mvn spring-boot:run
 ```
 
-API: `GET /api/verbs`, `GET /api/verbs/{infinitive}`.
+Open http://localhost:8080/ for the trainer (quiz and flashcards). API: `GET /api/verbs`, `GET /api/verbs/{infinitive}`.
 
 ## Develop
 
 ```bash
-mvn verify    # unit tests and API tests (H2 in PostgreSQL mode)
+mvn verify                             # Java: unit tests and API tests (H2 in PostgreSQL mode)
+node --test "src/test/js/*.test.js"    # JavaScript: answer matching, verb mapping, storage (Node 20+, no install needed)
 ```
+
+The front end is plain ES modules in `src/main/resources/static/js/` (no build step). Node is only used to run its unit tests.
 
 CI runs the same build on every push (`.github/workflows/ci.yml`).
 
 ## Roadmap
 
-1. **Foundation** – verb API, schema and seed, CI (done), port the UI to the API.
+1. **Foundation** – verb API, schema and seed, CI, quiz and flashcard UI on the API (done).
 2. **Spaced repetition** – learners, reviews, due-card sessions on top of SM-2.
 3. **Insights** – weak verbs and accuracy per form.
 4. **Events** – publish `ReviewSubmitted` and compute stats asynchronously.
