@@ -2,6 +2,7 @@
 
 import { loadVerbs } from "./api.js";
 import { createStore, KEYS } from "./store.js";
+import { createRecorder } from "./reviews.js";
 import { createSpeech } from "./speech.js";
 import { initQuiz } from "./quiz.js";
 import { initFlashcards } from "./flashcards.js";
@@ -9,6 +10,9 @@ import { $ } from "./util.js";
 
 const store = createStore();
 let started = false;
+const recorder = createRecorder({ store });
+recorder.flush();
+addEventListener("online", () => recorder.flush());
 
 function showError() {
   $("app").hidden = true;
@@ -37,8 +41,8 @@ async function start() {
 
   $("app").hidden = false;
   $("stats").hidden = false;
-  initQuiz({ verbs, store });
-  const flashcards = initFlashcards({ verbs, store, speech });
+  const quiz = initQuiz({ verbs, store, recorder });
+  const flashcards = initFlashcards({ verbs, store, speech, recorder });
 
   function setMode(mode) {
     const flash = mode === "flash";
@@ -49,6 +53,7 @@ async function start() {
     $("tabFlash").setAttribute("aria-selected", String(flash));
     store.write(KEYS.mode, mode);
     if (flash) flashcards.ensureDeck();
+    else quiz.resume();
   }
   $("tabQuiz").addEventListener("click", () => setMode("quiz"));
   $("tabFlash").addEventListener("click", () => setMode("flash"));

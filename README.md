@@ -31,6 +31,19 @@ mvn spring-boot:run
 
 Open http://localhost:8080/ for the trainer (quiz and flashcards). API: `GET /api/verbs`, `GET /api/verbs/{infinitive}`.
 
+### Recorded answers
+
+Each browser gets an anonymous learner id on its first answer (ADR 0005). The quiz records one review per asked form (quality 4 correct, 1 wrong, 0 given up) and a flashcard mark records one per card (4 "ken ik", 2 "nog oefenen"), each with its response time. Answers that cannot be sent wait in the browser and are sent later, without duplicates.
+
+```bash
+curl -X POST http://localhost:8080/api/learners            # 201 {"id":"<uuid>"}
+curl -i -X POST http://localhost:8080/api/reviews \
+  -H "Content-Type: application/json" -H "X-Learner-Id: <uuid>" \
+  -d '[{"id":"6f1c2a9e-1111-4222-8333-944445555666","verb":"bakken","form":"CARD","quality":4,"responseMs":2500,"answeredAt":"2026-01-02T03:04:05Z"}]'   # 204
+```
+
+`form` is `PAST_SINGULAR`, `PAST_PLURAL`, `PAST_PARTICIPLE`, `AUXILIARY` or `CARD`; `quality` is 0-5; `responseMs` is optional; a request holds 1 to 100 reviews.
+
 ## Develop
 
 ```bash

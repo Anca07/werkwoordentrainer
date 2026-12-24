@@ -2,15 +2,16 @@
 
 import { judge, askableFields, askableVerbs } from "./matching.js";
 import { KEYS } from "./store.js";
+import { quizAnswers } from "./reviews.js";
 import { $, shuffle, inRange, fullForms, escapeHtml } from "./util.js";
 
 const FIELDS = { ev: ["fEv", "inEv"], mv: ["fMv", "inMv"], pp: ["fPp", "inPp"] };
 
-export function initQuiz({ verbs, store }) {
+export function initQuiz({ verbs, store, recorder }) {
   let totals = Object.assign({ good: 0, bad: 0, best: 0 }, store.read(KEYS.totals, {}));
   let queue = [], idx = 0, round = 0, roundGood = 0, roundMistakes = [];
   let good = 0, bad = 0, streak = 0;
-  let checked = false, auxChoice = null, opts = {}, fields = [];
+  let checked = false, auxChoice = null, opts = {}, fields = [], shownAt = 0;
 
   const isActive = () => !$("modeQuiz").hidden;
 
@@ -43,7 +44,7 @@ export function initQuiz({ verbs, store }) {
 
   function show() {
     const v = queue[idx];
-    checked = false; auxChoice = null;
+    checked = false; auxChoice = null; shownAt = performance.now();
     fields = askableFields(v, opts);
     $("inf").textContent = v.inf;
     $("note").textContent = v.note;
@@ -67,17 +68,20 @@ export function initQuiz({ verbs, store }) {
   function check(giveUp) {
     const v = queue[idx];
     let allOk = true;
+    const results = [];
     for (const kind of fields) {
       if (kind === "aux") continue;
       const [fid, iid] = FIELDS[kind];
       const inp = $(iid), f = $(fid);
       const ok = !giveUp && judge(inp.value, v[kind].accepted, kind);
+      results.push({ kind, ok });
       f.classList.add(ok ? "ok" : "no");
       if (!ok) { f.querySelector(".fix").textContent = v[kind].text; allOk = false; }
       inp.disabled = true;
     }
     if (fields.includes("aux")) {
       const ok = !giveUp && auxChoice === v.aux;
+      results.push({ kind: "aux", ok });
       document.querySelectorAll("#aux button").forEach(b => {
         b.disabled = true;
         if (b.dataset.v === v.aux) b.classList.add("ok");
@@ -85,6 +89,7 @@ export function initQuiz({ verbs, store }) {
       });
       if (!ok) allOk = false;
     }
+    recorder.record(quizAnswers(v.inf, results, giveUp, Math.round(performance.now() - shownAt)));
     if (allOk) { good++; roundGood++; streak++; totals.good++; }
     else { bad++; streak = 0; totals.bad++; roundMistakes.push(v); }
     totals.best = Math.max(totals.best, streak);
@@ -170,4 +175,6 @@ export function initQuiz({ verbs, store }) {
   updateRangeCount();
   updateStats();
   startRound(verbs);
+  // Time spent in the other mode is not response time.
+  return { resume() { shownAt = performance.now(); } };
 }

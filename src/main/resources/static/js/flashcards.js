@@ -1,12 +1,14 @@
 // Flashcard mode: flip cards, mark them known or to practise again, hear them in Dutch.
 
 import { KEYS } from "./store.js";
+import { cardAnswers } from "./reviews.js";
 import { $, shuffle, inRange, AUX_WORD } from "./util.js";
 
 const AUX_SAY = { h: "heb", b: "ben", hb: "heb of ben" };
 const say = s => s.replace(/\//g, " of ");
 
-export function initFlashcards({ verbs, store, speech }) {
+export function initFlashcards({ verbs, store, speech, recorder }) {
+  let shownAt = 0;
   const known = new Set(store.read(KEYS.known, []));
   const again = new Set(store.read(KEYS.again, []));
   const fc = { deck: [], i: 0, flipped: false, range: "all" };
@@ -49,6 +51,7 @@ export function initFlashcards({ verbs, store, speech }) {
 
   function showCard(auto) {
     const v = fc.deck[fc.i];
+    shownAt = performance.now();
     fc.flipped = false; $("flip").classList.remove("flipped"); setFaces();
     $("fcInf").textContent = v.inf;
     $("fcNote").textContent = v.note;
@@ -90,6 +93,7 @@ export function initFlashcards({ verbs, store, speech }) {
     if (isKnown) { known.add(v.inf); again.delete(v.inf); }
     else { known.delete(v.inf); again.add(v.inf); }
     saveMarks();
+    recorder.record(cardAnswers(v.inf, isKnown, Math.round(performance.now() - shownAt)));
     next();
   }
 
@@ -141,5 +145,5 @@ export function initFlashcards({ verbs, store, speech }) {
   });
 
   build();
-  return { ensureDeck() { if (!fc.deck.length) build(); } };
+  return { ensureDeck() { if (!fc.deck.length) build(); else shownAt = performance.now(); } };
 }
