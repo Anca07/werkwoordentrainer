@@ -1,27 +1,23 @@
 /* Layout: one centred drill card under a slim score strip; settings fold away above the card. */
 :root {
-  --bg: #f3f5fa;
-  --surface: #ffffff;
-  --fg: #1b2140;
-  --muted: #5d6585;
-  --line: #d9deec;
-  --accent: #2f4bd8;
-  --accent-soft: #e6eafd;
-  --good: #1d8155;
-  --good-soft: #e3f4ec;
-  --bad: #c73a30;
-  --bad-soft: #fbe7e5;
+  color-scheme: light dark;
+  --bg: light-dark(#f3f5fa, #11131d);
+  --surface: light-dark(#ffffff, #1a1d2b);
+  --fg: light-dark(#1b2140, #e7e9f3);
+  --muted: light-dark(#5d6585, #9aa1bf);
+  --line: light-dark(#d9deec, #2c3146);
+  --accent: light-dark(#2f4bd8, #8ea0ff);
+  --accent-soft: light-dark(#e6eafd, #232a4d);
+  --good: light-dark(#1b7a50, #5fd39c);
+  --good-soft: light-dark(#e3f4ec, #15302a);
+  --bad: light-dark(#bd362d, #ff8a80);
+  --bad-soft: light-dark(#fbe7e5, #3a1d1f);
   --display: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #11131d; --surface: #1a1d2b; --fg: #e7e9f3; --muted: #9aa1bf; --line: #2c3146;
-    --accent: #8ea0ff; --accent-soft: #232a4d; --good: #5fd39c; --good-soft: #15302a;
-    --bad: #ff8a80; --bad-soft: #3a1d1f; color-scheme: dark;
-  }
-}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body {
@@ -40,6 +36,13 @@ h1 { font-family: var(--display); font-weight: 800; font-size: clamp(1.7rem, 5vw
 .stat b { font-family: var(--display); font-size: 1.4rem; font-weight: 700; line-height: 1; }
 .stat span { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .stat.good b { color: var(--good); } .stat.bad b { color: var(--bad); }
+.theme-row { width: 100%; } /* own row, so it stays put when the stats are hidden */
+.switch { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: .9rem; color: var(--fg); background: none; border: 0; padding: 4px 0; cursor: pointer; }
+.switch::before {
+  content: ""; width: 36px; height: 20px; border-radius: 999px;
+  background: radial-gradient(circle closest-side, var(--surface) 90%, transparent) left 2px center / 16px 16px no-repeat var(--muted);
+}
+.switch[aria-checked="true"]::before { background-position: right 2px center; background-color: var(--accent); }
 
 details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
 summary { cursor: pointer; padding: 12px 16px; font-weight: 700; list-style: none; display: flex; justify-content: space-between; }

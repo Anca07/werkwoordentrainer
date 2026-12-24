@@ -29,7 +29,7 @@ Or run the app against your own PostgreSQL:
 mvn spring-boot:run
 ```
 
-Open http://localhost:8080/ for the trainer (quiz and flashcards). API: `GET /api/verbs`, `GET /api/verbs/{infinitive}`.
+Open http://localhost:8080/ for the trainer (quiz and flashcards). The theme follows your system until you use the theme switch (`Licht` / `Donker`) in the header. API: `GET /api/verbs`, `GET /api/verbs/{infinitive}`.
 
 ## Develop
 

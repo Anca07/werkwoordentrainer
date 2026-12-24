@@ -2,6 +2,7 @@
 
 import { loadVerbs } from "./api.js";
 import { createStore, KEYS } from "./store.js";
+import { initTheme } from "./theme.js";
 import { createSpeech } from "./speech.js";
 import { initQuiz } from "./quiz.js";
 import { initFlashcards } from "./flashcards.js";
@@ -9,6 +10,7 @@ import { $ } from "./util.js";
 
 const store = createStore();
 let started = false;
+initTheme(store);
 
 function showError() {
   $("app").hidden = true;

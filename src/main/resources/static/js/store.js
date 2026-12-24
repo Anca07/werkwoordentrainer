@@ -1,6 +1,6 @@
 // Browser storage with the prototype's keys and an in-memory fallback.
 
-export const KEYS = { totals: "ww-totals", known: "ww-known", again: "ww-again", mode: "ww-mode" };
+export const KEYS = { totals: "ww-totals", known: "ww-known", again: "ww-again", mode: "ww-mode", theme: "ww-theme" };
 
 function defaultStorage() {
   try { return globalThis.localStorage ?? null; } catch (e) { return null; }
